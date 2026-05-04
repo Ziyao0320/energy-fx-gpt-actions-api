@@ -1,0 +1,324 @@
+openapi: 3.1.0
+info:
+  title: Energy FX Market Research API
+  version: 1.0.0
+  description: Search energy news, scrape official websites, retrieve stock and FX data, get weather, and query macroeconomic FRED data.
+servers:
+  - url: https://energy-api.yourdomain.com
+paths:
+  /health:
+    get:
+      operationId: health
+      summary: Check API health
+      responses:
+        "200":
+          description: API health status
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /tavily/search:
+    get:
+      operationId: tavilySearch
+      summary: Search recent energy, power, market, policy, or FX news
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema: { type: string }
+        - name: max_results
+          in: query
+          required: false
+          schema: { type: integer, default: 8 }
+        - name: topic
+          in: query
+          required: false
+          schema: { type: string, default: news, enum: [general, news] }
+        - name: days
+          in: query
+          required: false
+          schema: { type: integer, default: 7 }
+        - name: include_answer
+          in: query
+          required: false
+          schema: { type: boolean, default: true }
+        - name: search_depth
+          in: query
+          required: false
+          schema: { type: string, default: advanced, enum: [basic, advanced] }
+      responses:
+        "200":
+          description: Tavily search results
+          content:
+            application/json:
+              schema: { type: object }
+
+  /tavily/extract:
+    post:
+      operationId: tavilyExtract
+      summary: Extract clean content from URLs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        "200":
+          description: Extracted content
+          content:
+            application/json:
+              schema: { type: object }
+
+  /firecrawl/scrape:
+    post:
+      operationId: firecrawlScrape
+      summary: Scrape a company website, policy page, or announcement page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url:
+                  type: string
+                formats:
+                  type: array
+                  items:
+                    type: string
+                  default: ["markdown"]
+      responses:
+        "200":
+          description: Scraped page result
+          content:
+            application/json:
+              schema: { type: object }
+
+  /alpha/stock_quote:
+    get:
+      operationId: alphaStockQuote
+      summary: Get latest stock quote
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Latest quote
+          content:
+            application/json:
+              schema: { type: object }
+
+  /alpha/daily_series:
+    get:
+      operationId: alphaDailySeries
+      summary: Get daily stock price series
+      parameters:
+        - name: symbol
+          in: query
+          required: true
+          schema: { type: string }
+        - name: outputsize
+          in: query
+          required: false
+          schema: { type: string, default: compact, enum: [compact, full] }
+      responses:
+        "200":
+          description: Daily stock time series
+          content:
+            application/json:
+              schema: { type: object }
+
+  /alpha/fx_realtime:
+    get:
+      operationId: alphaFxRealtime
+      summary: Get realtime FX exchange rate
+      parameters:
+        - name: from_currency
+          in: query
+          required: true
+          schema: { type: string }
+        - name: to_currency
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Realtime FX rate
+          content:
+            application/json:
+              schema: { type: object }
+
+  /alpha/fx_daily:
+    get:
+      operationId: alphaFxDaily
+      summary: Get daily FX time series
+      parameters:
+        - name: from_symbol
+          in: query
+          required: true
+          schema: { type: string }
+        - name: to_symbol
+          in: query
+          required: true
+          schema: { type: string }
+        - name: outputsize
+          in: query
+          required: false
+          schema: { type: string, default: compact, enum: [compact, full] }
+      responses:
+        "200":
+          description: Daily FX time series
+          content:
+            application/json:
+              schema: { type: object }
+
+  /openweather/current:
+    get:
+      operationId: openweatherCurrent
+      summary: Get current weather
+      parameters:
+        - name: city
+          in: query
+          required: true
+          schema: { type: string }
+        - name: country_code
+          in: query
+          required: false
+          schema: { type: string }
+        - name: units
+          in: query
+          required: false
+          schema: { type: string, default: metric, enum: [metric, imperial, standard] }
+      responses:
+        "200":
+          description: Current weather
+          content:
+            application/json:
+              schema: { type: object }
+
+  /openweather/forecast5:
+    get:
+      operationId: openweatherForecast5
+      summary: Get 5-day 3-hour weather forecast
+      parameters:
+        - name: city
+          in: query
+          required: true
+          schema: { type: string }
+        - name: country_code
+          in: query
+          required: false
+          schema: { type: string }
+        - name: units
+          in: query
+          required: false
+          schema: { type: string, default: metric, enum: [metric, imperial, standard] }
+      responses:
+        "200":
+          description: 5-day forecast
+          content:
+            application/json:
+              schema: { type: object }
+
+  /fred/search:
+    get:
+      operationId: fredSearch
+      summary: Search FRED economic series
+      parameters:
+        - name: search_text
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 10 }
+      responses:
+        "200":
+          description: FRED series search results
+          content:
+            application/json:
+              schema: { type: object }
+
+  /fred/observations:
+    get:
+      operationId: fredObservations
+      summary: Get FRED series observations
+      parameters:
+        - name: series_id
+          in: query
+          required: true
+          schema: { type: string }
+        - name: observation_start
+          in: query
+          required: false
+          schema: { type: string }
+        - name: observation_end
+          in: query
+          required: false
+          schema: { type: string }
+        - name: units
+          in: query
+          required: false
+          schema: { type: string }
+        - name: frequency
+          in: query
+          required: false
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, default: 100 }
+      responses:
+        "200":
+          description: FRED observations
+          content:
+            application/json:
+              schema: { type: object }
+
+  /market_pack/energy_fx:
+    get:
+      operationId: marketPackEnergyFx
+      summary: Get a combined energy and FX market data pack
+      parameters:
+        - name: news_query
+          in: query
+          required: false
+          schema: { type: string, default: latest energy storage electricity market news }
+        - name: ticker
+          in: query
+          required: false
+          schema: { type: string, default: TSLA }
+        - name: fx_from
+          in: query
+          required: false
+          schema: { type: string, default: AUD }
+        - name: fx_to
+          in: query
+          required: false
+          schema: { type: string, default: USD }
+        - name: city
+          in: query
+          required: false
+          schema: { type: string, default: Sydney }
+        - name: country_code
+          in: query
+          required: false
+          schema: { type: string, default: AU }
+        - name: fred_series_id
+          in: query
+          required: false
+          schema: { type: string, default: DGS10 }
+      responses:
+        "200":
+          description: Combined market data pack
+          content:
+            application/json:
+              schema: { type: object }
